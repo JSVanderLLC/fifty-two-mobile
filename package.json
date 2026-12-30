@@ -1,0 +1,39 @@
+{
+  "name": "fifty-two-mobile",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "ios": "LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 expo run:ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types src/lib/*.test.ts",
+    "build:ios": "npx eas-cli@latest build --platform ios --profile production",
+    "release:ios": "npx eas-cli@latest build --platform ios --profile production --auto-submit",
+    "submit:ios": "npx eas-cli@latest submit --platform ios --profile production --latest"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~57.0.27",
+    "expo-blur": "~57.0.0",
+    "expo-constants": "~57.0.21",
+    "expo-font": "~57.0.0",
+    "expo-haptics": "~57.0.3",
+    "expo-linear-gradient": "~57.0.0",
+    "expo-linking": "~57.0.12",
+    "expo-router": "~57.0.25",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-screens": "~4.26.0",
+    "react-native-svg": "15.15.4",
+    "react-native-web": "^0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~6.0.3"
+  }
+}

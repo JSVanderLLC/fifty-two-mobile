@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "52",
+    "slug": "fifty-two",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "fiftytwo",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "io.mojosystems.fiftytwo",
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router", "expo-font"],
+    "owner": "mojosystems"
+  }
+}
