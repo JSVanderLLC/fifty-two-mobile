@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "52",
+    "name": "Fifty-two",
     "slug": "fifty-two",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,14 +15,35 @@
       },
       "supportsTablet": false,
       "bundleIdentifier": "io.mojosystems.fiftytwo",
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDisplayName": "52"
+      }
     },
-    "web": { "bundler": "metro", "output": "single" },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-build-properties", { "ios": { "enableSceneSupport": true } }]
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
+      ]
     ],
-    "owner": "mojosystems"
+    "owner": "mojosystems",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c71b1570-110a-4529-adc9-c225a75ae556"
+      }
+    }
   }
 }

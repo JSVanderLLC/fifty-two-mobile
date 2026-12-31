@@ -14,13 +14,20 @@ export type Data = {
   tasks: Task[];
   entries: Entry[];
   focus: Record<string, string>;
+  /** Who is using it. Kept on this phone only. */
+  name: string;
+  palette: string;
+  /** moods[day] = where on the colour line (0 to 1) and which weather picture */
+  moods: Record<string, { c: number; w: string }>;
 };
-const EMPTY: Data = { v: 1, start: DEFAULT_START, habits: [], checks: {}, tasks: [], entries: [], focus: {} };
+const EMPTY: Data = { v: 1, start: DEFAULT_START, habits: [], checks: {}, tasks: [], entries: [], focus: {}, name: '', palette: 'stone', moods: {} };
 const KEY = 'fifty-two/v1';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-type Ctx = { data: Data; ready: boolean; saveError: boolean; change: (fn: (d: Data) => Data) => void };
-const C = createContext<Ctx>({ data: EMPTY, ready: false, saveError: false, change: () => {} });
+type Ctx = { data: Data; ready: boolean; saveError: boolean; change: (fn: (d: Data) => Data) => void;
+  /** The week the Week tab is showing; null means the current week. Not saved. */
+  viewWeek: number | null; setViewWeek: (w: number | null) => void };
+const C = createContext<Ctx>({ data: EMPTY, ready: false, saveError: false, change: () => {}, viewWeek: null, setViewWeek: () => {} });
 export const useStore = () => useContext(C);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -28,6 +35,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const loaded = useRef(false);
+  const [viewWeek, setViewWeek] = useState<number | null>(null);
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then(s => { if (s) setData({ ...EMPTY, ...JSON.parse(s) }); loaded.current = true; })
@@ -42,7 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
-  const value = useMemo(() => ({ data, ready, saveError, change }), [data, ready, saveError, change]);
+  const value = useMemo(() => ({ data, ready, saveError, change, viewWeek, setViewWeek }), [data, ready, saveError, change, viewWeek]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { AddTask, HabitTitle, perText, TaskRow } from '@/components/rows';
 import { Screen } from '@/components/Screen';
+import { MoodCard } from '@/components/mood';
 import { Glass, Hair, Ring, T, Tick } from '@/components/ui';
 import { long, monday, pos, weekOf } from '@/lib/dates';
 import { useToday } from '@/lib/now';
@@ -18,7 +19,7 @@ export default function Today() {
       <Glass>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ flex: 1 }}>
-            <T c={t.text2}>Week {p.n} of 52, day {d + 1}</T>
+            <T c={t.text2}>{data.name.trim() ? `${data.name.trim()}, week ${p.n} of 52, day ${d + 1}` : `Week ${p.n} of 52, day ${d + 1}`}</T>
             <T s={34} w="300" style={{ letterSpacing: -1, marginTop: 2 }}>{long(today)}</T>
           </View>
           {habits.length > 0 && (
@@ -27,6 +28,7 @@ export default function Today() {
             </Ring>)}
         </View>
       </Glass>
+      <Glass><MoodCard day={today} /></Glass>
       <Glass>
         <T s={20} w="500">Show up</T>
         {habits.length === 0 && <T c={t.text2} style={{ marginTop: 10 }}>No habits yet. Add one from the Week tab.</T>}
