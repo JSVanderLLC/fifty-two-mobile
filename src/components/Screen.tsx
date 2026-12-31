@@ -9,7 +9,7 @@ import { useTheme } from '@/theme';
 import { Backdrop, T } from './ui';
 
 /** `sheet`: shown as an iOS modal card, which already starts below the status bar. */
-export function Screen({ children, bottom = 110, sheet = false }: { children: ReactNode; bottom?: number; sheet?: boolean }) {
+export function Screen({ children, bottom = 110, sheet = false, floating }: { children: ReactNode; bottom?: number; sheet?: boolean; /** Stays above the tab bar while the page scrolls. */ floating?: ReactNode }) {
   const i = useSafeAreaInsets(), t = useTheme(), { saveError } = useStore(), card = sheet && Platform.OS === 'ios';
   const scroll = useMemo(() => Gesture.Native(), []);
   return (
@@ -27,6 +27,7 @@ export function Screen({ children, bottom = 110, sheet = false }: { children: Re
       {!card && i.top > 0 && Platform.OS !== 'web' && (
         <LinearGradient pointerEvents="none" colors={[t.page, t.page + 'E6', t.page + '00']} locations={[0, 0.6, 1]}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, height: i.top + 10 }} />)}
+      {floating && <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(i.bottom, 10) + 78, alignItems: 'center' }}>{floating}</View>}
     </View>
   );
 }

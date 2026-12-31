@@ -4,7 +4,7 @@ import { Platform, Pressable, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { monday, short } from '@/lib/dates';
 import { useSideDrag } from '@/lib/drag';
-import { score, useStore } from '@/lib/store';
+import { type Habit, live as runs, score, useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 import { T } from './ui';
 
@@ -36,6 +36,8 @@ export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: numb
     onEnd: ok => { if (ok) live.current.onSel(span(geo.current.last)); setDrag(null); },
   });
   const shown = drag ?? sel;
+  // Habits that run for a set stretch get a thin line under their weeks, so a planned stretch shows before it is ticked.
+  const lanes = stretches(data.habits, first);
   return (
     <GestureDetector gesture={pull}>
     <View onLayout={e => { geo.current.w = e.nativeEvent.layout.width; }} style={{ marginTop: 4 }}>
@@ -51,6 +53,7 @@ export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: numb
                   <View style={{ width: '100%', height: 44, borderRadius: 7, overflow: 'hidden', justifyContent: 'flex-end', backgroundColor: wk < cur ? t.inkSoft : t.track, borderWidth: isNow ? 1.5 : 0, borderColor: t.ink }}>
                     {wk <= cur && <View style={{ height: `${Math.round(s.f * 100)}%`, backgroundColor: t.ink }} />}
                   </View>
+                  {lanes.map((h, li) => <View key={h.id} style={{ alignSelf: 'stretch', height: 3, marginTop: 2, marginHorizontal: -1.5, backgroundColor: runs(h, wk) ? t.ink : 'transparent', opacity: [1, 0.6, 0.35][li] }} />)}
                   <T s={11} c={isNow || on ? t.text : t.text2} w={isNow ? '700' : '400'} style={{ marginTop: 3 }}>{k}</T>
                 </Pressable>);
             })}
@@ -61,3 +64,6 @@ export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: numb
     </GestureDetector>
   );
 }
+
+/** Up to three habits with an end week that overlap this cycle, oldest first. */
+export const stretches = (habits: Habit[], first: number) => habits.filter(h => h.ended != null && h.from <= first + 51 && h.ended > first).slice(0, 3);

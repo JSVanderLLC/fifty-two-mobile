@@ -69,7 +69,7 @@ export function MoodCard({ day }: { day: number }) {
         </View>
       </View>
       </GestureDetector>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginHorizontal: -4 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 4, paddingVertical: 4 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentOffset={{ x: Math.max(0, WEATHER.findIndex(x => x.id === m?.w) - 1) * 76, y: 0 }} style={{ marginTop: 10, marginHorizontal: -4 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 4, paddingVertical: 4 }}>
         {WEATHER.map(x => {
           const on = m?.w === x.id;
           return (
