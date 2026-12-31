@@ -4,5 +4,5 @@
     "development": { "developmentClient": true, "distribution": "internal" },
     "production": { "autoIncrement": true }
   },
-  "submit": { "production": { "ios": {} } }
+  "submit": { "production": { "ios": { "ascAppId": "6854497837" } } }
 }
