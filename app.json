@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "52",
+    "name": "Fifty-two",
     "slug": "fifty-two",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -17,6 +17,9 @@
       "bundleIdentifier": "io.mojosystems.fiftytwo",
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDisplayName": "52"
       }
     },
     "web": {
