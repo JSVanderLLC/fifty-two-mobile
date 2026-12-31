@@ -18,7 +18,7 @@ export default function Write() {
     router.back();
   };
   return (
-    <Screen bottom={24}>
+    <Screen sheet bottom={24}>
       <Glass>
         <T s={28} style={{ fontFamily: serif }}>{old ? 'Edit note' : 'New note'}</T>
         <T c={t.text2} style={{ marginBottom: 14 }}>{long(old?.day ?? dayOf(new Date()))}</T>

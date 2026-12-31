@@ -13,7 +13,11 @@
       "config": { "usesNonExemptEncryption": false }
     },
     "web": { "bundler": "metro", "output": "single" },
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-build-properties", { "ios": { "enableSceneSupport": true } }]
+    ],
     "owner": "mojosystems"
   }
 }
