@@ -4,9 +4,10 @@ import { Field } from '@/components/rows';
 import { Screen } from '@/components/Screen';
 import { Btn, Glass, Hair, T } from '@/components/ui';
 import { dayOf, monday, pos, shortY, weekOf } from '@/lib/dates';
-import { useStore } from '@/lib/store';
+import { useStore, type Look } from '@/lib/store';
 import { PALETTES, useTheme } from '@/theme';
 
+const LOOKS: [Look, string][] = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']];
 const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
 
 export default function You() {
@@ -45,7 +46,18 @@ export default function You() {
               </Pressable>);
           })}
         </View>
-        <T s={14} c={t.text2} style={{ marginTop: 12 }}>Light and dark follow your iPhone.</T>
+        <T w="600" s={14} style={{ marginTop: 16, marginBottom: 6 }}>Light or dark</T>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: t.fill }}>
+          {LOOKS.map(([id, name]) => {
+            const on = data.look === id;
+            return (
+              <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={name} onPress={() => change(d => ({ ...d, look: id }))}
+                style={{ flex: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent' }}>
+                <T s={15} w={on ? '600' : '400'} c={on ? t.onInk : t.text}>{name}</T>
+              </Pressable>);
+          })}
+        </View>
+        <T s={14} c={t.text2} style={{ marginTop: 10 }}>Auto follows your iPhone.</T>
       </Glass>
       <Glass>
         <T s={20} w="500">Your cycle</T>

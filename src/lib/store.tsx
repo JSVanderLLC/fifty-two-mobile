@@ -5,6 +5,7 @@ import { DEFAULT_START } from './dates';
 export type Habit = { id: string; title: string; per: number; min: string; from: number; ended?: number };
 export type Task = { id: string; title: string; week: number; day: number | null; done: boolean };
 export type Entry = { id: string; at: number; day: number; text: string };
+export type Look = 'auto' | 'light' | 'dark';
 export type Data = {
   v: 1;
   start: number;
@@ -17,10 +18,12 @@ export type Data = {
   /** Who is using it. Kept on this phone only. */
   name: string;
   palette: string;
+  /** Light or dark, or follow the phone. */
+  look: Look;
   /** moods[day] = where on the colour line (0 to 1) and which weather picture */
   moods: Record<string, { c: number; w: string }>;
 };
-const EMPTY: Data = { v: 1, start: DEFAULT_START, habits: [], checks: {}, tasks: [], entries: [], focus: {}, name: '', palette: 'stone', moods: {} };
+const EMPTY: Data = { v: 1, start: DEFAULT_START, habits: [], checks: {}, tasks: [], entries: [], focus: {}, name: '', palette: 'stone', look: 'auto', moods: {} };
 const KEY = 'fifty-two/v1';
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
