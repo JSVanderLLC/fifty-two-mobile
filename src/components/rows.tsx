@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { type Habit, type Task, uid, useStore } from '@/lib/store';
 import { radius, useTheme } from '@/theme';
 import { Btn, Hair, T, Tick } from './ui';
 
 export function Field(p: { value: string; onChangeText: (s: string) => void; placeholder: string; onSubmit?: () => void; multiline?: boolean; autoFocus?: boolean; label: string }) {
-  const t = useTheme();
+  const t = useTheme(), { height } = useWindowDimensions();
   return <TextInput accessibilityLabel={p.label} value={p.value} onChangeText={p.onChangeText} placeholder={p.placeholder} placeholderTextColor={t.text3} onSubmitEditing={p.onSubmit}
     multiline={p.multiline} autoFocus={p.autoFocus} returnKeyType={p.multiline ? 'default' : 'done'} maxLength={p.multiline ? 4000 : 200}
-    style={{ flex: 1, minWidth: 0, minHeight: p.multiline ? 160 : 46, borderRadius: radius.control, backgroundColor: t.fill, color: t.text, fontSize: 16, paddingHorizontal: 14, paddingVertical: 12, textAlignVertical: 'top' }} />;
+    style={{ flex: 1, minWidth: 0, minHeight: p.multiline ? 160 : 46,
+      // A long note scrolls inside its box, so the cursor and the buttons below stay above the keyboard.
+      maxHeight: p.multiline ? Math.max(160, Math.round(height * 0.3)) : undefined, borderRadius: radius.control, backgroundColor: t.fill, color: t.text, fontSize: 16, paddingHorizontal: 14, paddingVertical: 12, textAlignVertical: 'top' }} />;
 }
 
 export function AddTask({ week, day, placeholder }: { week: number; day: number | null; placeholder: string }) {

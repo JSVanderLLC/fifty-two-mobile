@@ -24,7 +24,7 @@ export default function HabitSheet() {
       <T s={22}>{d < 0 ? '−' : '+'}</T>
     </Pressable>);
   return (
-    <Screen bottom={24}>
+    <Screen sheet bottom={24}>
       <Glass>
         <T s={28} w="300">{old ? 'Edit habit' : 'New habit'}</T>
         <T w="600" s={14} style={{ marginTop: 16, marginBottom: 6 }}>What is it?</T>
