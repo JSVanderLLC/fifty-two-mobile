@@ -7,6 +7,8 @@ import { dayOf, monday, pos, shortY, weekOf } from '@/lib/dates';
 import { useStore } from '@/lib/store';
 import { PALETTES, useTheme } from '@/theme';
 
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
+
 export default function You() {
   const t = useTheme(), { data, change } = useStore(), cur = weekOf(dayOf(new Date())), p = pos(cur, data.start);
   const first = data.start + p.cycle * 52;
@@ -24,15 +26,15 @@ export default function You() {
         </View>
         <T w="600" s={14} style={{ marginTop: 14, marginBottom: 6 }}>Your name</T>
         <View style={{ flexDirection: 'row' }}><Field label="Your name" placeholder="What should 52 call you?" value={data.name} onChangeText={s => change(d => ({ ...d, name: s }))} /></View>
-        <T s={14} c={t.text2} style={{ marginTop: 10 }}>{data.habits.length} habits, {data.entries.length} journal notes, {Object.keys(data.moods).length} check-ins. Everything is kept on this phone only.</T>
+        <T s={14} c={t.text2} style={{ marginTop: 10 }}>{count(data.habits.length, 'habit')}, {count(data.entries.length, 'journal note')}, {count(Object.keys(data.moods).length, 'check-in')}. Everything is kept on this phone only.</T>
       </Glass>
       <Glass>
-        <T s={20} w="500">Colours</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
+        <T s={20} w="500">Colors</T>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
           {Object.entries(PALETTES).map(([id, pal]) => {
             const tone = t.dark ? pal.dark : pal.light, on = data.palette === id;
             return (
-              <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${pal.name} colours`} onPress={() => change(d => ({ ...d, palette: id }))} style={{ alignItems: 'center', gap: 6, width: 58 }}>
+              <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${pal.name} colors`} onPress={() => change(d => ({ ...d, palette: id }))} style={{ alignItems: 'center', gap: 6, width: 58 }}>
                 <View style={{ padding: 3, borderRadius: 27, borderWidth: 2, borderColor: on ? t.ink : 'transparent' }}>
                   <View style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', backgroundColor: tone.page, borderWidth: 1, borderColor: t.track }}>
                     <View style={{ position: 'absolute', left: 0, top: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: tone.art[1] }} />

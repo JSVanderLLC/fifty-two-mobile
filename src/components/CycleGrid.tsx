@@ -1,7 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
-import { PanResponder, Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { monday, short } from '@/lib/dates';
+import { useSideDrag } from '@/lib/drag';
 import { score, useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 import { T } from './ui';
@@ -13,34 +15,30 @@ export type Span = { a: number; b: number };
  * drag sideways across weeks (rows included) to pick a stretch.
  */
 export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: number; sel: Span; onSel: (s: Span) => void }) {
-  const t = useTheme(), { data } = useStore(), box = useRef<View>(null);
+  const t = useTheme(), { data } = useStore();
   const [drag, setDrag] = useState<Span | null>(null);
-  const geo = useRef({ x: 0, y: 0, w: 0, rows: [0, 0, 0, 0].map(() => ({ top: 0, y: 0, h: 0 })), anchor: 0, last: -1 });
+  const geo = useRef({ w: 0, rows: [0, 0, 0, 0].map(() => ({ top: 0, y: 0, h: 0 })), anchor: 0, last: -1 });
   const live = useRef({ first, onSel }); live.current = { first, onSel };
-  const measure = () => box.current?.measureInWindow((x, y, w) => { geo.current.x = x; geo.current.y = y; geo.current.w = w; });
-  const weekAt = (px: number, py: number) => {
-    const g = geo.current, ry = py - g.y;
+  const weekAt = (px: number, ry: number) => {
+    const g = geo.current;
     let row = 0, best = Infinity;
     g.rows.forEach((r, i) => { const y = r.top + r.y, d = ry < y ? y - ry : ry > y + r.h ? ry - y - r.h : 0; if (d < best) { best = d; row = i; } });
-    const col = Math.max(0, Math.min(12, Math.floor(((px - g.x) / (g.w || 1)) * 13)));
+    const col = Math.max(0, Math.min(12, Math.floor((px / (g.w || 1)) * 13)));
     return live.current.first + row * 13 + col;
   };
   const span = (w: number): Span => ({ a: Math.min(geo.current.anchor, w), b: Math.max(geo.current.anchor, w) });
-  const pan = useRef(PanResponder.create({
-    // Sideways movement starts a selection; up and down still scrolls the page.
-    onMoveShouldSetPanResponder: (_, s) => Math.abs(s.dx) > 8 && Math.abs(s.dx) > Math.abs(s.dy) * 1.2,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: (_, s) => { geo.current.anchor = weekAt(s.x0, s.y0); geo.current.last = -1; },
-    onPanResponderMove: (_, s) => {
-      const w = weekAt(s.moveX, s.moveY);
+  const pull = useSideDrag({
+    onStart: p => { geo.current.anchor = weekAt(p.x, p.y); geo.current.last = -1; },
+    onMove: p => {
+      const w = weekAt(p.x, p.y);
       if (w !== geo.current.last) { geo.current.last = w; if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); setDrag(span(w)); }
     },
-    onPanResponderRelease: (_, s) => { live.current.onSel(span(weekAt(s.moveX, s.moveY))); setDrag(null); },
-    onPanResponderTerminate: () => setDrag(null),
-  })).current;
+    onEnd: ok => { if (ok) live.current.onSel(span(geo.current.last)); setDrag(null); },
+  });
   const shown = drag ?? sel;
   return (
-    <View ref={box} onLayout={measure} onTouchStart={measure} {...pan.panHandlers} style={{ marginTop: 4 }}>
+    <GestureDetector gesture={pull}>
+    <View onLayout={e => { geo.current.w = e.nativeEvent.layout.width; }} style={{ marginTop: 4 }}>
       {[0, 1, 2, 3].map(q => (
         <View key={q} onLayout={e => { geo.current.rows[q].top = e.nativeEvent.layout.y; }}>
           <T s={14} c={t.text2} style={{ marginTop: 14, marginBottom: 6 }}>Weeks {q * 13 + 1} to {q * 13 + 13}, from {short(monday(first + q * 13))}</T>
@@ -60,5 +58,6 @@ export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: numb
         </View>
       ))}
     </View>
+    </GestureDetector>
   );
 }

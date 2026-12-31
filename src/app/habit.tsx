@@ -41,7 +41,7 @@ export default function HabitSheet() {
           <Step d={1} label="More often" />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 20 }}>
-          {old ? <Btn kind="quiet" title="Stop this habit" onPress={() => { change(d => ({ ...d, habits: d.habits.map(h => h.id === old.id ? { ...h, ended: week + 1 } : h) })); router.back(); }} /> : <Btn kind="quiet" title="Cancel" onPress={() => router.back()} />}
+          {old ? <Btn kind="quiet" title="Stop this habit" onPress={() => { change(d => ({ ...d, habits: d.habits.map(h => h.id === old.id ? { ...h, ended: Math.min(h.ended ?? Infinity, week + 1) } : h) })); router.back(); }} /> : <Btn kind="quiet" title="Cancel" onPress={() => router.back()} />}
           <Btn title="Save" disabled={!title.trim()} onPress={save} />
         </View>
         {old && <T s={14} c={t.text2} style={{ marginTop: 12 }}>Stopping keeps its history and removes it from next week on.</T>}

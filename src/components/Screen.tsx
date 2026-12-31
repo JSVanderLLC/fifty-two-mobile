@@ -1,7 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PageScroll } from '@/lib/drag';
 import { useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 import { Backdrop, T } from './ui';
@@ -9,14 +11,17 @@ import { Backdrop, T } from './ui';
 /** `sheet`: shown as an iOS modal card, which already starts below the status bar. */
 export function Screen({ children, bottom = 110, sheet = false }: { children: ReactNode; bottom?: number; sheet?: boolean }) {
   const i = useSafeAreaInsets(), t = useTheme(), { saveError } = useStore(), card = sheet && Platform.OS === 'ios';
+  const scroll = useMemo(() => Gesture.Native(), []);
   return (
     <View style={{ flex: 1 }}>
       <Backdrop />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={card ? i.top : 0}>
+        <GestureDetector gesture={scroll}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: card ? 24 : i.top + 12, paddingBottom: i.bottom + bottom, paddingHorizontal: 16, gap: 14, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
           {saveError && <T s={14} style={{ textAlign: 'center' }}>Your last change could not be saved on this phone.</T>}
-          {children}
+          <PageScroll.Provider value={scroll}>{children}</PageScroll.Provider>
         </ScrollView>
+        </GestureDetector>
       </KeyboardAvoidingView>
       {/* Keeps the clock readable when panels scroll under it. */}
       {!card && i.top > 0 && Platform.OS !== 'web' && (

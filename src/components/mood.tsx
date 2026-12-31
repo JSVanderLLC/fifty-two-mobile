@@ -1,8 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useRef, useState } from 'react';
-import { PanResponder, Platform, Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Circle, Defs, LinearGradient as Grad, Path, Rect, Stop } from 'react-native-svg';
+import { useSideDrag } from '@/lib/drag';
 import { useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 import { T } from './ui';
@@ -49,29 +51,24 @@ export function Sky({ id, size = 64 }: { id: string; size?: number }) {
 /** Today's check-in: a place on the colour line and a sky. Either one alone is enough. */
 export function MoodCard({ day }: { day: number }) {
   const t = useTheme(), { data, change } = useStore(), m = data.moods[day], [w, setW] = useState(0);
-  const width = useRef(0); width.current = w;
   const set = (patch: Partial<{ c: number; w: string }>) => change(d => ({ ...d, moods: { ...d.moods, [day]: { c: d.moods[day]?.c ?? 0.5, w: d.moods[day]?.w ?? '', ...patch } } }));
-  const setRef = useRef(set); setRef.current = set;
-  const pan = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: () => true,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: e => setRef.current({ c: Math.max(0, Math.min(1, e.nativeEvent.locationX / (width.current || 1))) }),
-    onPanResponderMove: e => setRef.current({ c: Math.max(0, Math.min(1, e.nativeEvent.locationX / (width.current || 1))) }),
-  })).current;
+  const slide = (p: { x: number }) => set({ c: Math.max(0, Math.min(1, p.x / (w || 1))) });
+  const drag = useSideDrag({ onMove: slide, onTap: slide });
   return (
     <View>
       <T s={20} w="500">How does today feel?</T>
-      <T s={14} c={t.text2} style={{ marginTop: 2 }}>Slide to a colour, pick a sky. No words needed.</T>
-      <View accessible accessibilityRole="adjustable" accessibilityLabel="Mood colour" accessibilityValue={{ min: 0, max: 100, now: Math.round((m?.c ?? 0.5) * 100) }}
+      <T s={14} c={t.text2} style={{ marginTop: 2 }}>Slide to a color, pick a sky. No words needed.</T>
+      <GestureDetector gesture={drag}>
+      <View accessible accessibilityRole="adjustable" accessibilityLabel="Mood color" accessibilityValue={{ min: 0, max: 100, now: Math.round((m?.c ?? 0.5) * 100) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={e => set({ c: Math.max(0, Math.min(1, (m?.c ?? 0.5) + (e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))) })}
-        onLayout={e => setW(e.nativeEvent.layout.width)} {...pan.panHandlers} style={{ height: 44, justifyContent: 'center', marginTop: 12 }}>
+        onLayout={e => setW(e.nativeEvent.layout.width)} style={{ height: 44, justifyContent: 'center', marginTop: 12 }}>
         <View pointerEvents="none">
           <LinearGradient colors={[...MOOD_STOPS]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ height: 20, borderRadius: 10 }} />
           {m && w > 0 && <View style={{ position: 'absolute', top: -6, left: Math.max(0, Math.min(w - 32, m.c * w - 16)), width: 32, height: 32, borderRadius: 16, backgroundColor: moodColor(m.c), borderWidth: 3, borderColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }} />}
         </View>
       </View>
+      </GestureDetector>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginHorizontal: -4 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 4, paddingVertical: 4 }}>
         {WEATHER.map(x => {
           const on = m?.w === x.id;

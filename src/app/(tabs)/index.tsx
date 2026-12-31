@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { AddTask, Field, HabitTitle, TaskRow } from '@/components/rows';
 import { Screen } from '@/components/Screen';
 import { moodColor } from '@/components/mood';
@@ -28,7 +29,7 @@ export default function Week() {
           <T s={54} w="300" style={{ flex: 1, letterSpacing: -2 }}>Week {p.n}</T>
           <Pressable accessibilityRole="button" accessibilityLabel="You and your settings" onPress={() => router.push('/you')} hitSlop={6}
             style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}>
-            {initial ? <T w="600">{initial}</T> : <T s={20} c={t.text2}>☺</T>}
+            {initial ? <T w="600">{initial}</T> : <Svg width={22} height={22} viewBox="0 0 22 22" fill="none" stroke={t.text2} strokeWidth={1.6} strokeLinecap="round"><Circle cx={11} cy={7.5} r={3.7} /><Path d="M3.8 19a7.2 7.2 0 0 1 14.4 0" /></Svg>}
           </Pressable>
         </View>
         <T c={t.text2}>{short(m)} to {shortY(m + 6)}{now ? `. Day ${today - m + 1} of 7.` : ''}</T>
@@ -57,7 +58,7 @@ export default function Week() {
           })}
           <View style={{ width: 38 }} />
         </View>
-        {habits.length === 0 && <T c={t.text2} style={{ marginTop: 12 }}>No habits yet. Add one and set the smallest version that still counts.</T>}
+        {habits.length === 0 && <T c={t.text2} style={{ marginTop: 12 }}>{data.habits.length ? 'No habits run in this week.' : 'No habits yet. Add one and set the smallest version that still counts.'}</T>}
         {habits.map(h => {
           const c = checksOf(data, week, h.id);
           return (
@@ -84,7 +85,7 @@ export default function Week() {
       </Glass>
 
       <Glass>
-        <T s={20} w="500">This week</T>
+        <T s={20} w="500">{now ? 'This week' : `Week ${p.n}`}</T>
         <T w="600" s={14} style={{ marginTop: 12, marginBottom: 6 }}>Intention</T>
         <View style={{ flexDirection: 'row' }}>
           <Field label="Intention for this week" placeholder="One line for what this week is for" value={data.focus[week] ?? ''} onChangeText={s => change(d => ({ ...d, focus: { ...d.focus, [week]: s } }))} />
