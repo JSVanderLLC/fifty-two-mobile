@@ -3,38 +3,40 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { AddTask, Field, HabitTitle, TaskRow } from '@/components/rows';
 import { Screen } from '@/components/Screen';
+import { moodColor } from '@/components/mood';
 import { Btn, Glass, Hair, T, Tick } from '@/components/ui';
-import { DAYS, long, monday, pos, short, shortY, toDate, weekOf } from '@/lib/dates';
+import { WeekStrip } from '@/components/WeekStrip';
+import { at, DAYS, long, monday, pos, short, shortY, toDate, weekOf } from '@/lib/dates';
 import { useToday } from '@/lib/now';
 import { checksOf, live, score, toggle, useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 
 export default function Week() {
-  const t = useTheme(), { data, change } = useStore(), today = useToday(), cur = weekOf(today);
-  const [wk, setWk] = useState<number | null>(null), [sel, setSel] = useState<number | null>(null);
+  const t = useTheme(), { data, change, viewWeek: wk, setViewWeek: setWk } = useStore(), today = useToday(), cur = weekOf(today);
+  const [sel, setSel] = useState<number | null>(null);
   const week = wk ?? cur, m = monday(week), p = pos(week, data.start), now = week === cur;
   const day = sel ?? (now ? today - m : 0);
   const habits = data.habits.filter(h => live(h, week));
   const tasks = data.tasks.filter(x => x.week === week && x.day === day);
   const open = data.tasks.filter(x => x.week === week && x.day == null);
-  const go = (d: number) => { setWk(week + d); setSel(null); };
-  const Arrow = ({ d }: { d: number }) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={d < 0 ? 'Previous week' : 'Next week'} onPress={() => go(d)} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-      <T s={26} w="300">{d < 0 ? '‹' : '›'}</T>
-    </Pressable>);
+  const here = pos(cur, data.start), initial = (data.name.trim()[0] ?? '').toUpperCase();
+  const weekday = toDate(m + day).toLocaleDateString(undefined, { weekday: 'long' });
   return (
     <Screen>
       <Glass>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <T s={54} w="300" style={{ flex: 1, letterSpacing: -2 }}>Week {p.n}</T>
-          <Arrow d={-1} /><Arrow d={1} />
+          <Pressable accessibilityRole="button" accessibilityLabel="You and your settings" onPress={() => router.push('/you')} hitSlop={6}
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}>
+            {initial ? <T w="600">{initial}</T> : <T s={20} c={t.text2}>☺</T>}
+          </Pressable>
         </View>
         <T c={t.text2}>{short(m)} to {shortY(m + 6)}{now ? `. Day ${today - m + 1} of 7.` : ''}</T>
-        <View accessible accessibilityRole="image" accessibilityLabel={`Week ${p.n} of 52`} style={{ flexDirection: 'row', gap: 2, marginTop: 18, height: 26 }}>
-          {Array.from({ length: 52 }, (_, i) => (
-            <View key={i} style={{ flex: 1, borderRadius: 2, marginLeft: i && i % 13 === 0 ? 4 : 0, backgroundColor: i + 1 === p.n ? t.ink : i + 1 < p.n ? t.inkSoft : t.track }} />))}
+        <WeekStrip n={p.n} nowN={p.cycle === here.cycle ? here.n : null} onPick={k => { setWk(at(data.start, p.cycle, k)); setSel(null); }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 44 }}>
+          <T s={14} c={t.text2} style={{ flex: 1 }}>{now ? 'Run a finger across the bars to move through the weeks.' : week < cur ? `${cur - week} ${cur - week === 1 ? 'week' : 'weeks'} ago` : `In ${week - cur} ${week - cur === 1 ? 'week' : 'weeks'}`}</T>
+          {!now && <Btn kind="quiet" title="This week" onPress={() => { setWk(null); setSel(null); }} />}
         </View>
-        {!now && <View style={{ alignItems: 'flex-start', marginTop: 8 }}><Btn kind="quiet" title="Back to this week" onPress={() => { setWk(null); setSel(null); }} /></View>}
       </Glass>
 
       <Glass>
@@ -50,6 +52,7 @@ export default function Week() {
                 style={{ flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 12, backgroundColor: on ? t.fill : 'transparent' }}>
                 <T s={13} c={t.text2}>{n}</T>
                 <T w={isToday ? '700' : '500'}>{toDate(m + i).getDate()}</T>
+                <View style={{ width: 6, height: 6, borderRadius: 3, marginTop: 2, backgroundColor: data.moods[m + i] ? moodColor(data.moods[m + i].c) : 'transparent' }} />
               </Pressable>);
           })}
           <View style={{ width: 38 }} />
@@ -73,9 +76,11 @@ export default function Week() {
       </Glass>
 
       <Glass>
+        <T s={13} w="600" c={t.text2} style={{ letterSpacing: 0.6 }}>TO DO ON</T>
         <T s={20} w="500">{long(m + day)}</T>
+        {tasks.length === 0 && <T s={14} c={t.text2} style={{ marginTop: 6 }}>Nothing on this day yet. Tap a day above to plan another one.</T>}
         <View style={{ marginTop: 6 }}>{tasks.map(x => <TaskRow key={x.id} task={x} />)}</View>
-        <AddTask week={week} day={day} placeholder="Add something for this day" />
+        <AddTask week={week} day={day} placeholder={`Add a task for ${weekday}`} />
       </Glass>
 
       <Glass>
