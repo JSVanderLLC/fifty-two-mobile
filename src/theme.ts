@@ -32,6 +32,9 @@ export function buildTheme(id: string, dark: boolean) {
   };
 }
 export type Theme = ReturnType<typeof buildTheme>;
-export const useTheme = (): Theme => buildTheme(useStore().data.palette, useColorScheme() === 'dark');
+export const useTheme = (): Theme => {
+  const { palette, look } = useStore().data, phone = useColorScheme();
+  return buildTheme(palette, (look === 'auto' ? phone : look) === 'dark');
+};
 export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }) as string;
 export const radius = { panel: 30, control: 14 };

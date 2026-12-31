@@ -1,12 +1,16 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { Appearance } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StoreProvider } from '@/lib/store';
+import { StoreProvider, useStore } from '@/lib/store';
 import { useTheme } from '@/theme';
 
 function Shell() {
-  const t = useTheme();
+  const t = useTheme(), { look } = useStore().data;
+  // Also tell iOS, so the keyboard, menus and sheets match the choice.
+  useEffect(() => { Appearance.setColorScheme(look === 'auto' ? 'unspecified' : look); }, [look]);
   return (
     <>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
