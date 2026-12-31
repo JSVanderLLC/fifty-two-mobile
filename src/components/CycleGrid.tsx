@@ -71,12 +71,12 @@ export function CycleGrid({ first, cur, sel, onSel }: { first: number; cur: numb
   );
 }
 
-/** A week that grows and rises a little while the finger is on it. */
+/** A week that grows and rises a little while the finger is on it. It turns solid, so what it covers does not show through. */
 function Lift({ up, children }: { up: boolean; children: ReactNode }) {
-  const v = useRef(new Animated.Value(0)).current;
+  const t = useTheme(), v = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.spring(v, { toValue: up ? 1 : 0, useNativeDriver: Platform.OS !== 'web', speed: 40, bounciness: up ? 10 : 0 }).start(); }, [up, v]);
   return (
-    <Animated.View style={{ flex: 1, zIndex: up ? 2 : 0, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
+    <Animated.View style={{ flex: 1, zIndex: up ? 2 : 0, borderRadius: 9, backgroundColor: up ? t.page : 'transparent', transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.3] }) }, { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}>
       {children}
     </Animated.View>);
 }
