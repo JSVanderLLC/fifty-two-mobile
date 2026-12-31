@@ -8,6 +8,11 @@
     "userInterfaceStyle": "automatic",
     "scheme": "fiftytwo",
     "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark.png",
+        "tinted": "./assets/icon-tinted.png"
+      },
       "supportsTablet": false,
       "bundleIdentifier": "io.mojosystems.fiftytwo",
       "config": { "usesNonExemptEncryption": false }

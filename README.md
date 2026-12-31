@@ -36,7 +36,7 @@ npm run release:ios              # build in Expo's cloud and upload to App Store
 
 Before the first release, check `app.json`: `owner` (`mojosystems`) and
 `ios.bundleIdentifier` (`io.mojosystems.fiftytwo`) were chosen to match Field Kit and have
-not been registered with Apple yet. `assets/icon.png` is a placeholder.
+not been registered with Apple yet. The icons in `assets/` are final.
 
 Status: type-checked and exercised in a browser at phone size. Not yet run on an iPhone
 or in the iOS simulator.
