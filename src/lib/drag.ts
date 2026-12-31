@@ -10,6 +10,8 @@ type Handlers = {
   /** ok is false when the system took the touch away, for example for a call. */
   onEnd?: (ok: boolean) => void;
   onTap?: (at: Point) => void;
+  /** The finger is down (before any drag is recognised), and later up or taken away. */
+  onDown?: (at: Point) => void; onUp?: () => void;
 };
 
 /**
@@ -24,10 +26,10 @@ export function useSideDrag(handlers: Handlers) {
   return useMemo(() => {
     const pan = Gesture.Pan().runOnJS(true).maxPointers(1).activeOffsetX([-6, 6]).failOffsetY([-10, 10])
       // Where the finger landed, not where the drag was recognised a few points later.
-      .onBegin(e => { g.current = { x: e.x, y: e.y, dragging: false }; })
+      .onBegin(e => { g.current = { x: e.x, y: e.y, dragging: false }; live.current.onDown?.(g.current); })
       .onStart(e => { g.current.dragging = true; live.current.onStart?.(g.current); live.current.onMove(e); })
       .onUpdate(e => live.current.onMove(e))
-      .onFinalize((_, ok) => { if (g.current.dragging) live.current.onEnd?.(ok); g.current.dragging = false; });
+      .onFinalize((_, ok) => { if (g.current.dragging) live.current.onEnd?.(ok); g.current.dragging = false; live.current.onUp?.(); });
     if (page) pan.blocksExternalGesture(page);
     if (!taps) return pan;
     return Gesture.Exclusive(pan, Gesture.Tap().runOnJS(true).maxDuration(600).onEnd((e, ok) => { if (ok) live.current.onTap?.(e); }));

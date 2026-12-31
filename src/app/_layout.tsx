@@ -10,7 +10,7 @@ import { useTheme } from '@/theme';
 function Shell() {
   const t = useTheme(), { look } = useStore().data;
   // Also tell iOS, so the keyboard, menus and sheets match the choice.
-  useEffect(() => { Appearance.setColorScheme(look === 'auto' ? 'unspecified' : look); }, [look]);
+  useEffect(() => { Appearance.setColorScheme?.(look === 'auto' ? 'unspecified' : look); }, [look]);
   return (
     <>
         <StatusBar style={t.dark ? 'light' : 'dark'} />
