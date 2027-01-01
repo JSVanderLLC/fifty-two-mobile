@@ -22,7 +22,7 @@ const START: Feel = { c: 0.5, m: 0.3 };
 const ADDED: Feel[] = [{ c: 0.3, m: 0.7 }, { c: 0.5, m: 0.12 }];
 
 /** The feelings of a day as moving, layered waves. The only thing in the app that moves by itself. */
-function Waves({ feels, height = 200 }: { feels: Feel[]; height?: number }) {
+function Waves({ feels, height = 200, sel, onPick }: { feels: Feel[]; height?: number; /** The feeling being edited, and a tap on a wave to edit that one. */ sel: number; onPick: (i: number) => void }) {
   const [w, setW] = useState(0), [t, setT] = useState(0);
   const still = useRef(false), began = useRef(Date.now()), ys = useRef<number[] | null>(null);
   useEffect(() => {
@@ -52,7 +52,9 @@ function Waves({ feels, height = 200 }: { feels: Feel[]; height?: number }) {
   }
   const c0 = feels[0].c;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={describe(feels)} onLayout={e => setW(e.nativeEvent.layout.width)}
+    <Pressable accessibilityRole="image" accessibilityLabel={describe(feels)} onLayout={e => setW(e.nativeEvent.layout.width)}
+      // A tap picks the wave under the finger: the lowest one whose line is above the touch.
+      onPress={e => { const y = e.nativeEvent.locationY / height; let k = 0; ys.current?.forEach((at, i) => { if (y >= at - 0.06) k = i; }); onPick(k); }}
       style={{ height, borderRadius: 26, overflow: 'hidden', marginTop: 14 }}>
       {/* The waves sit inside the backdrop: on the web a sibling drawn over the whole panel would cover them. */}
       <LinearGradient colors={[moodColor(c0, 0.78), moodColor(c0 + 0.08, 0.4)]} style={{ height }}>
@@ -70,12 +72,13 @@ function Waves({ feels, height = 200 }: { feels: Feel[]; height?: number }) {
                 <Path d={line + close} fill={`url(#feel${i})`} fillOpacity={i ? 0.88 : 1} />
                 {/* A second, slower swell inside the first, so the colour has depth. */}
                 <Path d={wavePath(f.m, t * 0.6, w, mid + 10, 0.6, i * 1.7 + 2.2) + close} fill="#FFFFFF" fillOpacity={0.16} />
-                <Path d={line} stroke={moodColor(f.c, 0.6)} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                {/* With more than one feeling, the one being edited has the brighter, heavier line. */}
+                <Path d={line} stroke={moodColor(f.c, feels.length > 1 && i === sel ? 0.85 : 0.6)} strokeWidth={feels.length > 1 && i === sel ? 4 : 2.5} strokeOpacity={feels.length > 1 && i !== sel ? 0.6 : 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </G>);
           })}
         </Svg>)}
       </LinearGradient>
-    </View>
+    </Pressable>
   );
 }
 
@@ -148,7 +151,7 @@ export function MoodCard({ day }: { day: number }) {
   return (
     <View>
       <T s={20} w="500">How does today feel?</T>
-      <Waves feels={feels} height={160} />
+      <Waves feels={feels} height={160} sel={sel} onPick={i => { if (i !== sel) tap(); setPick(i); }} />
       <Sentence feels={saved} sel={sel} onPick={i => { tap(); setPick(i); }} />
       {/* The hint and the actions share one row, so nothing moves under the finger on the first slide. */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 22, minHeight: 44 }}>
