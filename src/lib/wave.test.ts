@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describe, feelsOf, moodColor, moodOf, moveName, toneName, wavePath } from './wave.ts';
+import { describe, energyName, feelingName, feelsOf, moodColor, moodName, moodOf, wavePath } from './wave.ts';
 
 test('the colour line runs from the first stop to the last', () => {
   assert.equal(moodColor(0), 'rgb(57,64,107)');
@@ -9,9 +9,16 @@ test('the colour line runs from the first stop to the last', () => {
   assert.equal(moodColor(0.5, 1), 'rgb(255,255,255)');
 });
 
-test('names cover the whole range', () => {
-  assert.equal(toneName(0), 'heavy'); assert.equal(toneName(1), 'bright');
-  assert.equal(moveName(0), 'still'); assert.equal(moveName(0.99), 'jagged'); assert.equal(moveName(1), 'jagged');
+test('each slider has a word from end to end', () => {
+  assert.equal(moodName(0), 'really low'); assert.equal(moodName(1), 'great');
+  assert.equal(energyName({ c: 0.1, m: 0 }), 'calm'); assert.equal(energyName({ c: 0.1, m: 1 }), 'wound up');
+  assert.equal(energyName({ c: 0.9, m: 1 }), 'buzzing');
+});
+
+test('every place on the two sliders has its own feeling', () => {
+  const steps = [0, 0.25, 0.5, 0.75, 1], all = steps.flatMap(c => steps.map(m => feelingName({ c, m })));
+  assert.ok(all.every(Boolean)); assert.equal(new Set(all).size, 25);
+  assert.equal(feelingName({ c: 0.3, m: 0.7 }), 'anxious'); assert.equal(feelingName({ c: 0, m: 1 }), 'angry');
 });
 
 test('a check-in saved with a sky still reads as one feeling', () => {
@@ -27,8 +34,9 @@ test('feelings round trip, and never more than three', () => {
 });
 
 test('a day reads in plain words', () => {
-  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }]), ['Bright and flowing', '']);
-  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }, { c: 0.1, m: 0.9 }]), ['Bright and flowing', 'With something heavy and jagged underneath.']);
+  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }]), ['I feel happy', '']);
+  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }, { c: 0.3, m: 0.7 }]), ['I feel happy', 'Underneath, anxious.']);
+  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }, { c: 0.3, m: 0.7 }, { c: 0.3, m: 0.1 }]), ['I feel happy', 'Underneath, anxious and a little tired.']);
 });
 
 test('a still line stays near the middle and a jagged one swings wide', () => {
