@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describe, energyName, feelingName, feelsOf, moodColor, moodName, moodOf, wavePath } from './wave.ts';
+import { describe, energyName, feelingName, feelsOf, moodColor, moodName, moodOf, sentence, wavePath } from './wave.ts';
 
 test('the colour line runs from the first stop to the last', () => {
   assert.equal(moodColor(0), 'rgb(57,64,107)');
@@ -34,9 +34,13 @@ test('feelings round trip, and never more than three', () => {
 });
 
 test('a day reads in plain words', () => {
-  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }]), ['I feel happy', '']);
-  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }, { c: 0.3, m: 0.7 }]), ['I feel happy', 'Underneath, anxious.']);
-  assert.deepEqual(describe([{ c: 0.85, m: 0.3 }, { c: 0.3, m: 0.7 }, { c: 0.3, m: 0.1 }]), ['I feel happy', 'Underneath, anxious and a little tired.']);
+  const happy = { c: 0.85, m: 0.3 }, anxious = { c: 0.3, m: 0.7 }, tired = { c: 0.3, m: 0.1 };
+  assert.equal(describe([]), 'Today I feel…');
+  assert.equal(describe([happy]), 'Today I feel happy.');
+  assert.equal(describe([happy, anxious]), 'Today I feel happy, but anxious underneath.');
+  assert.equal(describe([tired, anxious]), 'Today I feel tired, and anxious underneath.');
+  assert.equal(describe([happy, anxious, tired]), 'Today I feel happy, but anxious underneath, and a little tired.');
+  assert.deepEqual(sentence([happy, anxious, tired]).filter(w => w.feel !== undefined).map(w => w.feel), [0, 1, 2]);
 });
 
 test('a still line stays near the middle and a jagged one swings wide', () => {

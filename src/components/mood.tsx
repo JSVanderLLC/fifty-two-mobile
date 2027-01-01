@@ -7,7 +7,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Defs, G, LinearGradient as Grad, Path, Stop } from 'react-native-svg';
 import { useSideDrag } from '@/lib/drag';
 import { useStore } from '@/lib/store';
-import { describe, energyName, feelingName, feelsOf, MAX_FEELS, MOOD_STOPS, moodColor, moodName, moodOf, wavePath, type Feel } from '@/lib/wave';
+import { describe, energyName, feelingName, feelsOf, MAX_FEELS, MOOD_STOPS, moodColor, moodName, moodOf, sentence, wavePath, type Feel } from '@/lib/wave';
 import { useTheme } from '@/theme';
 import { T } from './ui';
 
@@ -20,8 +20,6 @@ const PLACES = [[0.5], [0.36, 0.68], [0.28, 0.54, 0.78]];
 const START: Feel = { c: 0.5, m: 0.3 };
 // What a newly added feeling starts as, so it is easy to tell from the one above it.
 const ADDED: Feel[] = [{ c: 0.3, m: 0.7 }, { c: 0.5, m: 0.12 }];
-const NAMES = ['Main feeling', 'Underneath', 'A little'];
-const upper = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 /** The feelings of a day as moving, layered waves. The only thing in the app that moves by itself. */
 function Waves({ feels, height = 200 }: { feels: Feel[]; height?: number }) {
@@ -54,7 +52,7 @@ function Waves({ feels, height = 200 }: { feels: Feel[]; height?: number }) {
   }
   const c0 = feels[0].c;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={describe(feels).filter(Boolean).join('. ')} onLayout={e => setW(e.nativeEvent.layout.width)}
+    <View accessible accessibilityRole="image" accessibilityLabel={describe(feels)} onLayout={e => setW(e.nativeEvent.layout.width)}
       style={{ height, borderRadius: 26, overflow: 'hidden', marginTop: 14 }}>
       {/* The waves sit inside the backdrop: on the web a sibling drawn over the whole panel would cover them. */}
       <LinearGradient colors={[moodColor(c0, 0.78), moodColor(c0 + 0.08, 0.4)]} style={{ height }}>
@@ -107,14 +105,36 @@ function Slider({ label, word, ends, value, onChange, thumb, colors }: { label: 
   );
 }
 
+/** The day in one sentence. With more than one feeling, tapping a feeling word picks the one the sliders change. */
+function Sentence({ feels, sel, onPick }: { feels: Feel[]; sel: number; onPick: (i: number) => void }) {
+  const t = useTheme(), many = feels.length > 1;
+  return (
+    // One line of room per feeling, so a longer word that wraps does not push the sliders.
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start', columnGap: 6, marginTop: 12, minHeight: feels.length * 32 }}>
+      {sentence(feels).map(({ text, feel, end }, i) => {
+        // The waves already read the whole sentence aloud, so the joining words stay silent.
+        if (feel === undefined) return <View key={i} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><T s={23} c={t.text2}>{text}</T></View>;
+        const on = feel === sel;
+        return (
+          <View key={i} style={{ flexDirection: 'row' }}>
+            <Pressable disabled={!many} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={text} accessibilityHint={many ? 'Changes this feeling with the sliders' : undefined} hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} onPress={() => onPick(feel)}>
+              <T s={23} w={on ? '700' : '500'}>{text}</T>
+              <View style={{ height: 4, borderRadius: 2, marginTop: -4, backgroundColor: moodColor(feels[feel].c), opacity: on ? 1 : 0.4 }} />
+            </Pressable>
+            {!!end && <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><T s={23} c={t.text2}>{end}</T></View>}
+          </View>);
+      })}
+    </View>
+  );
+}
+
 /**
- * Today's check-in. Two sliders, mood and energy, meet at one plain word for the feeling.
+ * Today's check-in. Two sliders, mood and energy, meet at one plain word, set in a sentence about the day.
  * A second or third feeling can be added underneath, and only then do the extra controls appear.
  */
 export function MoodCard({ day }: { day: number }) {
   const t = useTheme(), { data, change } = useStore(), saved = feelsOf(data.moods[day]), has = saved.length > 0;
   const feels = has ? saved : [START], [pick, setPick] = useState(0), sel = Math.min(pick, feels.length - 1), cur = feels[sel];
-  const [main] = describe(feels);
   const write = (fn: (now: Feel[]) => Feel[]) => change(d => {
     const now = feelsOf(d.moods[day]);
     return { ...d, moods: { ...d.moods, [day]: moodOf(fn(now.length ? now : [START])) } };
@@ -124,35 +144,25 @@ export function MoodCard({ day }: { day: number }) {
     if (feelingName({ ...cur, ...patch }) !== feelingName(cur)) tap();
     write(now => now.map((f, i) => (i === sel ? { ...f, ...patch } : f)));
   };
-  const remove = (i: number) => { tap(); setPick(sel > i ? sel - 1 : sel === i ? 0 : sel); write(now => now.filter((_, j) => j !== i)); };
+  const remove = (i: number) => { tap(); setPick(0); write(now => now.filter((_, j) => j !== i)); };
   return (
     <View>
       <T s={20} w="500">How does today feel?</T>
-      <Waves feels={feels} height={180} />
-      <T s={20} w="600" style={{ marginTop: 12 }}>{has ? main : 'I feel…'}</T>
-      {/* The hint and the buttons share one row, so nothing moves under the finger on the first slide. */}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 8, minHeight: 44 }}>
+      <Waves feels={feels} height={160} />
+      <Sentence feels={saved} sel={sel} onPick={i => { tap(); setPick(i); }} />
+      {/* The hint and the actions share one row, so nothing moves under the finger on the first slide. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 22, minHeight: 44 }}>
         {!has && <T s={14} c={t.text2}>Slide both until the word fits.</T>}
-        {feels.length > 1 && feels.map((f, i) => {
-          const on = i === sel, name = feelingName(f);
-          return (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: on ? t.ink : t.track, backgroundColor: t.fill }}>
-              <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${NAMES[i]}: ${name}`} onPress={() => { tap(); setPick(i); }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingLeft: 14 }}>
-                <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: moodColor(f.c) }} />
-                <T s={14} w={on ? '600' : '400'}>{upper(name)}</T>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${name}`} onPress={() => remove(i)} style={{ width: 40, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-                <Svg width={12} height={12} viewBox="0 0 12 12"><Path d="M2 2l8 8M10 2l-8 8" stroke={t.text2} strokeWidth={1.8} strokeLinecap="round" /></Svg>
-              </Pressable>
-            </View>);
-        })}
         {has && feels.length < MAX_FEELS && (
-          <Pressable accessibilityRole="button" onPress={() => { tap(); setPick(feels.length); write(now => [...now, ADDED[now.length - 1]]); }}
-            style={{ height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.text3, justifyContent: 'center' }}>
-            <T s={14} w="500">+ Add a feeling</T>
+          <Pressable accessibilityRole="button" onPress={() => { tap(); setPick(feels.length); write(now => [...now, ADDED[now.length - 1]]); }} style={{ height: 44, justifyContent: 'center' }}>
+            <T s={14} w="600">+ Add a feeling</T>
+          </Pressable>)}
+        {feels.length > 1 && (
+          <Pressable accessibilityRole="button" onPress={() => remove(sel)} style={{ height: 44, justifyContent: 'center' }}>
+            <T s={14} c={t.text2}>Remove “{feelingName(cur)}”</T>
           </Pressable>)}
       </View>
+      {feels.length > 1 && <T s={13} c={t.text2} style={{ marginTop: -6 }}>Tap a feeling in the sentence to change it.</T>}
       <Slider label="My mood is" word={moodName(cur.c)} ends={['Really low', 'Great']} value={cur.c} onChange={c => set({ c })} thumb={moodColor(cur.c)} colors={MOOD_STOPS} />
       <Slider label="Inside, I’m" word={energyName(cur)} ends={['Calm', 'Intense']} value={cur.m} onChange={m => set({ m })} thumb={t.ink} />
       {has && (

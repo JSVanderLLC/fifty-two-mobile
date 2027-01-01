@@ -45,12 +45,20 @@ export function moodOf(feels: Feel[]): Mood {
   const [first, ...more] = feels.slice(0, MAX_FEELS);
   return more.length ? { c: first.c, m: first.m, more } : { c: first.c, m: first.m };
 }
-/** "I feel happy", then what sits underneath. */
-export function describe(feels: Feel[]): [string, string] {
-  if (!feels.length) return ['', ''];
-  const [main, second, third] = feels.map(feelingName);
-  return [`I feel ${main}`, second ? `Underneath, ${second}${third ? ` and a little ${third}` : ''}.` : ''];
+/** A word of the day's sentence. `feel` is set on the words that name a feeling; `end` is the punctuation after it. */
+export type Word = { text: string; feel?: number; end?: string };
+/** "Today I feel happy, but anxious underneath, and a little tired." */
+export function sentence(feels: Feel[]): Word[] {
+  const plain = (s: string): Word[] => s.split(' ').map(text => ({ text }));
+  if (!feels.length) return plain('Today I feel…');
+  const name = (i: number, end: string): Word => ({ text: feelingName(feels[i]), feel: i, end }), n = feels.length;
+  const words = [...plain('Today I feel'), name(0, n > 1 ? ',' : '.')];
+  // "but" when one is a good mood and the other is not.
+  if (n > 1) words.push({ text: band(feels[0].c) > 2 === band(feels[1].c) > 2 ? 'and' : 'but' }, name(1, ''), { text: n > 2 ? 'underneath,' : 'underneath.' });
+  if (n > 2) words.push(...plain('and a little'), name(2, '.'));
+  return words;
 }
+export const describe = (feels: Feel[]) => sentence(feels).map(w => w.text + (w.end ?? '')).join(' ');
 
 /**
  * The line as an SVG path across a box `width` wide, centred on `mid`.
