@@ -18,10 +18,21 @@ export type Feel = { c: number; m: number };
 export type Mood = { c: number; m?: number; w?: string; more?: Feel[] };
 export const MAX_FEELS = 3;
 
-const TONES = ['heavy', 'low', 'even', 'light', 'bright'], MOVES = ['still', 'flowing', 'lively', 'restless', 'jagged'];
+// Five steps on each slider, in everyday words. Energy reads differently on a good day than on a hard one.
+const MOODS = ['really low', 'low', 'okay', 'good', 'great'];
+const ENERGY = { hard: ['calm', 'steady', 'unsettled', 'tense', 'wound up'], good: ['calm', 'steady', 'lively', 'fired up', 'buzzing'] };
+// The feeling where the two meet: a row for each mood, calm to intense.
+const FEELINGS = [
+  ['drained', 'sad', 'hurt', 'overwhelmed', 'angry'],
+  ['tired', 'down', 'uneasy', 'anxious', 'frustrated'],
+  ['quiet', 'okay', 'restless', 'stressed', 'on edge'],
+  ['peaceful', 'content', 'hopeful', 'motivated', 'excited'],
+  ['grateful', 'happy', 'joyful', 'energized', 'thrilled'],
+];
 const band = (v: number) => Math.min(4, Math.floor(clamp(v) * 5));
-export const toneName = (c: number) => TONES[band(c)];
-export const moveName = (m: number) => MOVES[band(m)];
+export const moodName = (c: number) => MOODS[band(c)];
+export const energyName = (f: Feel) => ENERGY[band(f.c) > 2 ? 'good' : 'hard'][band(f.m)];
+export const feelingName = (f: Feel) => FEELINGS[band(f.c)][band(f.m)];
 
 // Check-ins saved before movement existed picked a sky. Read each as a movement.
 const SKY: Record<string, number> = { clear: 0.3, golden: 0.25, cloud: 0.4, fog: 0.12, rain: 0.6, storm: 0.9, snow: 0.1, night: 0.2 };
@@ -34,12 +45,11 @@ export function moodOf(feels: Feel[]): Mood {
   const [first, ...more] = feels.slice(0, MAX_FEELS);
   return more.length ? { c: first.c, m: first.m, more } : { c: first.c, m: first.m };
 }
-/** "Bright and flowing", then what sits underneath, in plain words. */
+/** "I feel happy", then what sits underneath. */
 export function describe(feels: Feel[]): [string, string] {
   if (!feels.length) return ['', ''];
-  const say = (f: Feel) => `${toneName(f.c)} and ${moveName(f.m)}`, main = say(feels[0]);
-  const under = feels.length < 2 ? '' : `With something ${say(feels[1])} underneath${feels[2] ? `, and a trace of ${say(feels[2])}` : ''}.`;
-  return [main[0].toUpperCase() + main.slice(1), under];
+  const [main, second, third] = feels.map(feelingName);
+  return [`I feel ${main}`, second ? `Underneath, ${second}${third ? ` and a little ${third}` : ''}.` : ''];
 }
 
 /**
