@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_START } from './dates';
+import type { Mood } from './wave';
 
 export type Habit = { id: string; title: string; per: number; min: string; from: number; ended?: number };
 export type Task = { id: string; title: string; week: number; day: number | null; done: boolean };
@@ -20,8 +21,8 @@ export type Data = {
   palette: string;
   /** Light or dark, or follow the phone. */
   look: Look;
-  /** moods[day] = where on the colour line (0 to 1) and which weather picture */
-  moods: Record<string, { c: number; w: string }>;
+  /** moods[day] = that day's check-in: a colour, a movement, and up to two feelings underneath */
+  moods: Record<string, Mood>;
 };
 const EMPTY: Data = { v: 1, start: DEFAULT_START, habits: [], checks: {}, tasks: [], entries: [], focus: {}, name: '', palette: 'stone', look: 'auto', moods: {} };
 const KEY = 'fifty-two/v1';
